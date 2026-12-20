@@ -260,16 +260,16 @@ footer .credit {
   }
 
   .container {
-    padding: 14px;
+    padding: 12px;
   }
 
   .surat-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
   }
 
   .surat-card {
-    padding: 13px;
+    padding: 10px;
   }
 
   .surat-card h3 {
@@ -277,7 +277,7 @@ footer .credit {
   }
 
   .surat-arab {
-    font-size: 24px;
+    font-size: 20px;
   }
 
   .ayat-item {
@@ -292,7 +292,8 @@ footer .credit {
 
 @media(max-width:360px) {
   .surat-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
   }
 }
 
@@ -455,16 +456,16 @@ body, p, h1, h2, h3, h4, button, input, label,
 .password-toggle svg{width:19px;height:19px;display:block}
 #loginMessage{margin-top:12px;padding:10px;border-radius:8px;line-height:1.5;display:none}
 #loginMessage.error{display:block;background:#fff1f0;color:#a83232}
-#loginMessage.ok{display:block;background:#eff7f1;color:#176b50}
-#authActions{max-width:1050px;margin:10px auto;padding:0 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#authActions{max-width:1050px;margin:10px auto;padding:0 20px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+#bottomActions{max-width:1050px;margin:18px auto 6px;padding:0 20px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 #userWelcome{color:var(--green);font-weight:bold}
 #historyPanel{display:none;max-width:1050px;margin:0 auto 20px;padding:18px;background:white;border:1px solid #dce9df;border-radius:14px}
 .history-row{padding:10px 0;border-bottom:1px solid #e8eee9;line-height:1.6}
 .history-row:last-child{border-bottom:0}
 .btn-secondary{background:#64756c}
 #saveResultBtn{margin-top:12px;width:100%}
-body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-in) main,body:not(.logged-in) footer{display:none}
-@media(max-width:600px){#loginScreen{margin:20px 14px;padding:18px}#authActions{padding:0 14px}}
+body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-in) #bottomActions,body:not(.logged-in) main,body:not(.logged-in) footer{display:none}
+@media(max-width:600px){#loginScreen{margin:20px 14px;padding:18px}#authActions,#bottomActions{padding:0 14px}}
 
 </style>
 </head>
@@ -514,9 +515,7 @@ body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-i
 
 <div id="authActions">
   <span id="userWelcome">Selamat datang</span>
-  <div><button class="btn-secondary" onclick="muatRiwayat()">RIWAYAT SAYA</button> <button class="btn-secondary" onclick="keluarAkun()">KELUAR</button></div>
 </div>
-<section id="historyPanel"><h3>RIWAYAT LATIHAN SAYA</h3><div id="historyContent">Memuat riwayat...</div><button class="btn-secondary" onclick="tutupRiwayat()">TUTUP RIWAYAT</button></section>
 <main class="container">
 
   <section class="intro" id="intro">
@@ -615,6 +614,12 @@ body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-i
   </section>
 
 </main>
+
+<div id="bottomActions">
+  <button class="btn-secondary" onclick="muatRiwayat()">RIWAYAT SAYA</button>
+  <button class="btn-secondary" onclick="keluarAkun()">KELUAR</button>
+</div>
+<section id="historyPanel"><h3>RIWAYAT LATIHAN SAYA</h3><div id="historyContent">Memuat riwayat...</div><button class="btn-secondary" onclick="tutupRiwayat()">TUTUP RIWAYAT</button></section>
 
 <footer>
   <strong>HAFALAN JUZ 30</strong><br>
