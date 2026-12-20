@@ -30,21 +30,23 @@ header {
   background: linear-gradient(135deg,#104b38,#21815d);
   color: white;
   text-align: center;
-  padding: 32px 15px;
-  border-radius: 0 0 25px 25px;
+  padding: 14px 12px;
+  border-radius: 0 0 16px 16px;
 }
 
 .logo {
-  font-size: 42px;
+  font-size: 26px;
+  line-height: 1.1;
 }
 
 header h1 {
-  margin: 10px 0;
+  margin: 4px 0 2px;
   font-size: 12px;
   letter-spacing: 1px;
 }
 
 header p {
+  margin: 0;
   color: #dcefe4;
   font-size: 12px;
 }
@@ -52,26 +54,31 @@ header p {
 .container {
   max-width: 1050px;
   margin: auto;
-  padding: 20px;
+  padding: 14px 20px;
 }
 
 .intro {
   text-align: center;
-  margin: 22px 0;
+  margin: 10px 0 14px;
 }
 
 .intro h2 {
   color: var(--green);
+  margin: 4px 0;
+}
+
+.intro h3, .intro p {
+  margin: 3px 0;
 }
 
 .search {
   width: 100%;
-  padding: 15px;
+  padding: 10px 14px;
   border: 1px solid #dce5de;
-  border-radius: 12px;
+  border-radius: 10px;
   font-size: 12px;
   outline: none;
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 
 .search:focus {
@@ -81,23 +88,23 @@ header p {
 .surat-grid {
   display: grid;
   grid-template-columns: repeat(
-    auto-fit,minmax(210px,1fr)
+    auto-fit,minmax(175px,1fr)
   );
-  gap: 15px;
+  gap: 10px;
 }
 
 .surat-card {
   background: white;
   border: 1px solid #e3ebe5;
-  border-radius: 15px;
-  padding: 18px;
-  box-shadow: 0 3px 12px #00000008;
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: 0 2px 8px #00000008;
   transition: .2s;
 }
 
 .surat-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 6px 18px #00000012;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px #00000012;
 }
 
 .surat-card h3 {
@@ -107,15 +114,22 @@ header p {
 }
 
 .surat-arab {
-  font-size: 29px;
+  font-size: 22px;
   text-align: right;
   color: var(--gold);
-  margin: 15px 0;
+  margin: 6px 0;
+  line-height: 1.4;
 }
 
 .surat-card p {
   color: #718078;
   font-size: 12px;
+  margin: 4px 0 8px;
+}
+
+.surat-card button {
+  padding: 8px 10px;
+  border-radius: 8px;
 }
 
 button {
@@ -290,7 +304,7 @@ body, p, h1, h2, h3, h4, button, input, label,
 }
 
 /* Ukuran khusus tulisan Arab dipertahankan agar mudah dibaca */
-.surat-arab { font-size: 29px; }
+.surat-arab { font-size: 22px; }
 .header-hafalan h2 { font-size: 35px; }
 .ayat-item { font-size: 30px; }
 
