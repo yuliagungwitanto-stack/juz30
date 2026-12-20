@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -611,6 +610,52 @@ body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-i
 <script>
 
 /************************************************
+ * KONFIGURASI BACKEND (DEPLOY URL)
+ ************************************************/
+const GAS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzFww9PnfgEJHtSiUEb-z5Wx0kT6NAzT72nmKVVKevD0MMezARursGLnKYSZMZcvSi04A/exec';
+
+// Fungsi jembatan untuk memanggil Google Apps Script baik dari dalam GAS
+// maupun secara langsung dari file index.html eksternal melalui GAS_WEBAPP_URL.
+function panggilServer(action, params = {}) {
+  return new Promise((resolve, reject) => {
+    if (window.google && google.script && google.script.run) {
+      const runner = google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(reject);
+
+      if (action === 'getAyatSurat') return runner.getAyatSurat(params.nomor);
+      if (action === 'loginUser') return runner.loginUser(params.email, params.password);
+      if (action === 'registerUser') return runner.registerUser(params.nama, params.email, params.password);
+      if (action === 'getSessionUser') return runner.getSessionUser(params.token);
+      if (action === 'logoutUser') return runner.logoutUser(params.token);
+      if (action === 'savePractice') return runner.savePractice(params.token, params.payload);
+      if (action === 'getMyHistory') return runner.getMyHistory(params.token);
+    }
+
+    fetch(GAS_WEBAPP_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, ...params })
+    })
+      .then(async res => {
+        const teks = await res.text();
+        let data;
+        try {
+          data = JSON.parse(teks);
+        } catch (e) {
+          throw new Error('Respons server tidak valid. Pastikan doPost sudah ditambahkan dan Web App sudah di-deploy ulang.');
+        }
+        if (data && data.ok === false && data.isServerError) {
+          throw new Error(data.message || 'Terjadi kesalahan pada server.');
+        }
+        return data;
+      })
+      .then(resolve)
+      .catch(reject);
+  });
+}
+
+/************************************************
  * DATA SURAT JUZ 30
  ************************************************/
 
@@ -709,9 +754,7 @@ function cariSurat() {
  ************************************************/
 
 function ambilAyat(nomor) {
-  return new Promise((resolve,reject) => {
-    google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).getAyatSurat(nomor);
-  });
+  return panggilServer('getAyatSurat', { nomor });
 }
 
 /************************************************
@@ -1131,20 +1174,26 @@ function masukAkun(){
   const email=document.getElementById('loginEmail').value.trim(); const password=document.getElementById('loginPassword').value;
   if(!email||!password){pesanLogin('Email dan password wajib diisi.');return;}
   pesanLogin('Memeriksa akun...','ok');
-  google.script.run.withSuccessHandler(r=>{if(!r.ok){pesanLogin(r.message);return;}tokenSesi=r.token;localStorage.setItem('hafalan_token',tokenSesi);aktifkanAplikasi(r.user);}).withFailureHandler(e=>pesanLogin(e.message||'Gagal menghubungi server.')).loginUser(email,password);
+  panggilServer('loginUser', { email, password })
+    .then(r=>{if(!r.ok){pesanLogin(r.message);return;}tokenSesi=r.token;localStorage.setItem('hafalan_token',tokenSesi);aktifkanAplikasi(r.user);})
+    .catch(e=>pesanLogin(e.message||'Gagal menghubungi server.'));
 }
 function daftarAkun(){
   const nama=document.getElementById('registerName').value.trim(); const email=document.getElementById('registerEmail').value.trim(); const password=document.getElementById('registerPassword').value;
   if(!nama||!email||!password){pesanLogin('Semua kolom wajib diisi.');return;}
   pesanLogin('Membuat akun...','ok');
-  google.script.run.withSuccessHandler(r=>{if(!r.ok){pesanLogin(r.message);return;}tokenSesi=r.token;localStorage.setItem('hafalan_token',tokenSesi);aktifkanAplikasi(r.user);}).withFailureHandler(e=>pesanLogin(e.message||'Gagal membuat akun.')).registerUser(nama,email,password);
+  panggilServer('registerUser', { nama, email, password })
+    .then(r=>{if(!r.ok){pesanLogin(r.message);return;}tokenSesi=r.token;localStorage.setItem('hafalan_token',tokenSesi);aktifkanAplikasi(r.user);})
+    .catch(e=>pesanLogin(e.message||'Gagal membuat akun.'));
 }
 function pulihkanSesi(){
   if(!tokenSesi){document.getElementById('loginScreen').style.display='block';return;}
-  google.script.run.withSuccessHandler(r=>{if(r&&r.ok)aktifkanAplikasi(r.user);else{localStorage.removeItem('hafalan_token');tokenSesi='';document.getElementById('loginScreen').style.display='block';}}).withFailureHandler(()=>{document.getElementById('loginScreen').style.display='block';}).getSessionUser(tokenSesi);
+  panggilServer('getSessionUser', { token: tokenSesi })
+    .then(r=>{if(r&&r.ok)aktifkanAplikasi(r.user);else{localStorage.removeItem('hafalan_token');tokenSesi='';document.getElementById('loginScreen').style.display='block';}})
+    .catch(()=>{document.getElementById('loginScreen').style.display='block';});
 }
 function keluarAkun(){
-  if(tokenSesi)google.script.run.logoutUser(tokenSesi);
+  if(tokenSesi) panggilServer('logoutUser', { token: tokenSesi }).catch(()=>{});
   localStorage.removeItem('hafalan_token');tokenSesi='';penggunaAktif=null;document.body.classList.remove('logged-in');document.getElementById('loginScreen').style.display='block';document.getElementById('historyPanel').style.display='none';tampilMasuk();
 }
 function simpanHasilLatihan(){
@@ -1154,11 +1203,15 @@ function simpanHasilLatihan(){
   const s=surat.find(x=>x[0]===nomorSuratAktif);
   const payload={nomorSurat:nomorSuratAktif,namaSurat:s?s[1]:'',nilai:hasil.nilai,benar:hasil.benar,mendekati:hasil.mendekati,salah:hasil.salah,kurang:hasil.kurang,tambahan:hasil.tambahan,teksDikenali:teksTerdeteksi,detail:hasil.detail};
   const btn=document.getElementById('saveResultBtn');btn.disabled=true;btn.textContent='MENYIMPAN...';
-  google.script.run.withSuccessHandler(r=>{btn.disabled=false;btn.textContent='SIMPAN HASIL LATIHAN';alert(r.message||'Hasil latihan tersimpan.');}).withFailureHandler(e=>{btn.disabled=false;btn.textContent='SIMPAN HASIL LATIHAN';alert(e.message||'Gagal menyimpan hasil.');}).savePractice(tokenSesi,payload);
+  panggilServer('savePractice', { token: tokenSesi, payload })
+    .then(r=>{btn.disabled=false;btn.textContent='SIMPAN HASIL LATIHAN';alert(r.message||'Hasil latihan tersimpan.');})
+    .catch(e=>{btn.disabled=false;btn.textContent='SIMPAN HASIL LATIHAN';alert(e.message||'Gagal menyimpan hasil.');});
 }
 function muatRiwayat(){
   document.getElementById('historyPanel').style.display='block';document.getElementById('historyContent').textContent='Memuat riwayat...';
-  google.script.run.withSuccessHandler(rows=>{const el=document.getElementById('historyContent');if(!rows||!rows.length){el.textContent='Belum ada riwayat latihan.';return;}el.innerHTML=rows.map(x=>`<div class="history-row"><strong>${escapeHtml(x.namaSurat)}</strong> — Nilai <strong>${x.nilai}/100</strong><br><small>${escapeHtml(x.tanggal)} | Benar ${x.benar}, mendekati ${x.mendekati}, kesalahan ${x.salah}, belum terbaca ${x.kurang}</small></div>`).join('');}).withFailureHandler(e=>{document.getElementById('historyContent').textContent=e.message||'Gagal memuat riwayat.';}).getMyHistory(tokenSesi);
+  panggilServer('getMyHistory', { token: tokenSesi })
+    .then(rows=>{const el=document.getElementById('historyContent');if(!rows||!rows.length){el.textContent='Belum ada riwayat latihan.';return;}el.innerHTML=rows.map(x=>`<div class="history-row"><strong>${escapeHtml(x.namaSurat)}</strong> — Nilai <strong>${x.nilai}/100</strong><br><small>${escapeHtml(x.tanggal)} | Benar ${x.benar}, mendekati ${x.mendekati}, kesalahan ${x.salah}, belum terbaca ${x.kurang}</small></div>`).join('');})
+    .catch(e=>{document.getElementById('historyContent').textContent=e.message||'Gagal memuat riwayat.';});
 }
 function tutupRiwayat(){document.getElementById('historyPanel').style.display='none';}
 function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
