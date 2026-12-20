@@ -461,7 +461,7 @@ body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-i
   <h2>📖 HAFALAN JUZ 30</h2>
   <p style="text-align:center">Silakan masuk untuk mulai belajar dan menyimpan riwayat hafalan.</p>
   <div id="loginForm">
-    <label for="loginEmail">Email</label><input id="loginEmail" type="email" autocomplete="username" placeholder="nama@email.com">
+    <label for="loginUsername">Username</label><input id="loginUsername" type="text" autocomplete="username" placeholder="Masukkan username">
     <label for="loginPassword">Password</label>
     <div class="password-wrap">
       <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password">
@@ -474,6 +474,7 @@ body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-i
   </div>
   <div id="registerForm" style="display:none">
     <label for="registerName">Nama lengkap</label><input id="registerName" autocomplete="name" placeholder="Nama lengkap">
+    <label for="registerUsername">Username</label><input id="registerUsername" type="text" autocomplete="username" placeholder="Contoh: ahmad_123">
     <label for="registerEmail">Email</label><input id="registerEmail" type="email" autocomplete="email" placeholder="nama@email.com">
     <label for="registerPassword">Password (minimal 8 karakter)</label>
     <div class="password-wrap">
@@ -487,7 +488,7 @@ body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-i
   </div>
   <div id="loginMessage"></div>
   <p style="font-size:11px;color:#718078;line-height:1.5">Akun dan riwayat latihan disimpan pada Google Sheets pemilik aplikasi. Jangan gunakan password yang sama dengan akun penting lainnya.</p>
-  <div class="auth-credit">by@kebek 081329010779</div>
+  <div class="auth-credit">by@kebek - 081329010779</div>
 </section>
 
 
@@ -604,7 +605,7 @@ body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-i
 <footer>
   <strong>HAFALAN JUZ 30</strong><br>
   Teman Belajar dan Menghafal Al-Qur'an
-  <div class="credit">by@kebek 081329010779</div>
+  <div class="credit">by@kebek - 081329010779</div>
 </footer>
 
 <script>
@@ -624,8 +625,8 @@ function panggilServer(action, params = {}) {
         .withFailureHandler(reject);
 
       if (action === 'getAyatSurat') return runner.getAyatSurat(params.nomor);
-      if (action === 'loginUser') return runner.loginUser(params.email, params.password);
-      if (action === 'registerUser') return runner.registerUser(params.nama, params.email, params.password);
+      if (action === 'loginUser') return runner.loginUser(params.username, params.password);
+      if (action === 'registerUser') return runner.registerUser(params.nama, params.username, params.email, params.password);
       if (action === 'getSessionUser') return runner.getSessionUser(params.token);
       if (action === 'logoutUser') return runner.logoutUser(params.token);
       if (action === 'savePractice') return runner.savePractice(params.token, params.payload);
@@ -1171,18 +1172,21 @@ function aktifkanAplikasi(user){
   tampilkanSurat(surat);
 }
 function masukAkun(){
-  const email=document.getElementById('loginEmail').value.trim(); const password=document.getElementById('loginPassword').value;
-  if(!email||!password){pesanLogin('Email dan password wajib diisi.');return;}
+  const username=document.getElementById('loginUsername').value.trim(); const password=document.getElementById('loginPassword').value;
+  if(!username||!password){pesanLogin('Username dan password wajib diisi.');return;}
   pesanLogin('Memeriksa akun...','ok');
-  panggilServer('loginUser', { email, password })
+  panggilServer('loginUser', { username, password })
     .then(r=>{if(!r.ok){pesanLogin(r.message);return;}tokenSesi=r.token;localStorage.setItem('hafalan_token',tokenSesi);aktifkanAplikasi(r.user);})
     .catch(e=>pesanLogin(e.message||'Gagal menghubungi server.'));
 }
 function daftarAkun(){
-  const nama=document.getElementById('registerName').value.trim(); const email=document.getElementById('registerEmail').value.trim(); const password=document.getElementById('registerPassword').value;
-  if(!nama||!email||!password){pesanLogin('Semua kolom wajib diisi.');return;}
+  const nama=document.getElementById('registerName').value.trim();
+  const username=document.getElementById('registerUsername').value.trim();
+  const email=document.getElementById('registerEmail').value.trim();
+  const password=document.getElementById('registerPassword').value;
+  if(!nama||!username||!email||!password){pesanLogin('Semua kolom wajib diisi.');return;}
   pesanLogin('Membuat akun...','ok');
-  panggilServer('registerUser', { nama, email, password })
+  panggilServer('registerUser', { nama, username, email, password })
     .then(r=>{if(!r.ok){pesanLogin(r.message);return;}tokenSesi=r.token;localStorage.setItem('hafalan_token',tokenSesi);aktifkanAplikasi(r.user);})
     .catch(e=>pesanLogin(e.message||'Gagal membuat akun.'));
 }
